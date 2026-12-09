@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
-  Activity, Bot, Wrench, ShieldCheck, Clock3,
+  Bot, Wrench, ShieldCheck, Clock3,
   CheckCircle2, ShieldX, RefreshCw, AlertCircle,
 } from "lucide-react";
 import {
@@ -25,37 +25,63 @@ type AuditEvent = {
 };
 
 type DashboardData = {
-  agents: number;
-  tools: number;
-  policies: number;
-  approvals: number;
+  agents: number | null;
+  tools: number | null;
+  policies: number | null;
+  approvals: number | null;
   auditEvents: AuditEvent[];
 };
 
 const emptyData: DashboardData = {
-  agents: 0,
-  tools: 0,
-  policies: 0,
-  approvals: 0,
+  agents: null,
+  tools: null,
+  policies: null,
+  approvals: null,
   auditEvents: [],
 };
 
-function getItems(data: any): any[] {
-  if (Array.isArray(data)) return data;
-  if (Array.isArray(data?.content)) return data.content;
-  if (Array.isArray(data?.data)) return data.data;
+type ApiRecord = Record<string, unknown>;
+
+type EndpointKey = "agents" | "tools" | "policies" | "approvals" | "audit";
+
+function asRecord(value: unknown): ApiRecord | null {
+  return typeof value === "object" && value !== null && !Array.isArray(value)
+    ? (value as ApiRecord)
+    : null;
+}
+
+function getItems(value: unknown): unknown[] {
+  if (Array.isArray(value)) return value;
+
+  const record = asRecord(value);
+  if (!record) return [];
+
+  if (Array.isArray(record.content)) return record.content;
+  if (Array.isArray(record.data)) return record.data;
   return [];
 }
 
-function getTotal(data: any): number {
-  if (typeof data?.totalElements === "number") return data.totalElements;
-  if (typeof data?.total === "number") return data.total;
-  return getItems(data).length;
+function getTotal(value: unknown): number {
+  const record = asRecord(value);
+
+  if (typeof record?.totalElements === "number") return record.totalElements;
+  if (typeof record?.total === "number") return record.total;
+  return getItems(value).length;
 }
 
-function isActivePolicy(policy: any): boolean {
-  return policy?.active === true ||
-    String(policy?.status ?? "").toUpperCase() === "ACTIVE";
+function isActivePolicy(policy: unknown): boolean {
+  const record = asRecord(policy);
+  return record?.active === true ||
+    String(record?.status ?? "").toUpperCase() === "ACTIVE";
+}
+
+function isAuditEvent(value: unknown): value is AuditEvent {
+  const record = asRecord(value);
+  return record !== null && (
+    typeof record.decision === "string" ||
+    typeof record.occurredAt === "string" ||
+    typeof record.id === "string"
+  );
 }
 
 function isAllowed(decision?: string): boolean {
@@ -132,7 +158,7 @@ export default function DashboardOverview() {
   const loadDashboard = useCallback(async () => {
     setLoading(true);
 
-    const endpoints = [
+    const endpoints: { key: EndpointKey; url: string }[] = [
       { key: "agents", url: "/api/v1/agents?page=0&size=1&sort=createdAt,desc" },
       { key: "tools", url: "/api/v1/tools?activeOnly=false&page=0&size=1&sort=createdAt,desc" },
       { key: "policies", url: "/api/v1/policies" },
@@ -165,8 +191,14 @@ export default function DashboardOverview() {
       })
     );
 
-    const values: Record<string, any> = {};
-    const nextStatuses: Record<string, ApiStatus> = {};
+    const values: Partial<Record<EndpointKey, unknown>> = {};
+    const nextStatuses: Record<EndpointKey, ApiStatus> = {
+      agents: "error",
+      tools: "error",
+      policies: "error",
+      approvals: "error",
+      audit: "error",
+    };
 
     results.forEach((result) => {
       values[result.key] = result.value;
@@ -174,14 +206,13 @@ export default function DashboardOverview() {
     });
 
     const policies = getItems(values.policies);
-    const approvalItems = getItems(values.approvals);
-    const auditItems = getItems(values.audit) as AuditEvent[];
+    const auditItems = getItems(values.audit).filter(isAuditEvent);
 
     setData({
-      agents: values.agents ? getTotal(values.agents) : 0,
-      tools: values.tools ? getTotal(values.tools) : 0,
-      policies: policies.filter(isActivePolicy).length,
-      approvals: approvalItems.length,
+      agents: values.agents != null ? getTotal(values.agents) : null,
+      tools: values.tools != null ? getTotal(values.tools) : null,
+      policies: values.policies != null ? policies.filter(isActivePolicy).length : null,
+      approvals: values.approvals != null ? getTotal(values.approvals) : null,
       auditEvents: auditItems,
     });
 
@@ -191,7 +222,11 @@ export default function DashboardOverview() {
   }, [apiFetch]);
 
   useEffect(() => {
-    loadDashboard();
+    const timer = window.setTimeout(() => {
+      void loadDashboard();
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, [loadDashboard]);
 
   const chartData = buildChart(data.auditEvents);
@@ -248,7 +283,7 @@ export default function DashboardOverview() {
       new Date(b.occurredAt ?? 0).getTime() -
       new Date(a.occurredAt ?? 0).getTime()
     )
-    .slice(0, 5);
+    .slice(0, 20);
 
   return (
     <div className="mx-auto max-w-[1500px] space-y-7">
@@ -313,7 +348,7 @@ export default function DashboardOverview() {
                 {stat.title}
               </p>
               <h3 className="mt-1 text-3xl font-bold tracking-tight">
-                {loading ? "..." : stat.status === "connected" ? stat.value : "—"}
+                {loading ? "..." : stat.status === "connected" ? stat.value : "â€”"}
               </h3>
               <p className="mt-2 text-[10px] text-[var(--muted)]">
                 {stat.status === "connected"
@@ -354,10 +389,6 @@ export default function DashboardOverview() {
                 The audit event endpoint could not be reached. The chart will
                 appear when the API is available.
               </p>
-            </div>
-          ) : data.auditEvents.length === 0 ? (
-            <div className="mt-6 flex min-h-[220px] items-center justify-center rounded-xl border border-dashed border-[var(--border)] text-sm text-[var(--muted)]">
-              No audit events found yet.
             </div>
           ) : (
             <div className="mt-7 h-[260px] w-full">
@@ -481,7 +512,7 @@ export default function DashboardOverview() {
                         {event.explanation || "Security policy evaluation"}
                       </td>
                       <td className="px-6 py-4 text-xs text-[var(--muted)]">
-                        {event.agentId || "—"} / {event.toolId || "—"}
+                        {event.agentId || "â€”"} / {event.toolId || "â€”"}
                       </td>
                       <td className="px-6 py-4 text-xs text-[var(--muted)]">
                         {formatTime(event.occurredAt)}

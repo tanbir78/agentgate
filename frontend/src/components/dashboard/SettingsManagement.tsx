@@ -1,12 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState } from "react";
 import {
   Activity,
   CheckCircle2,
   CircleAlert,
   Clock,
-  Monitor,
   Moon,
   Sun,
   ShieldCheck,
@@ -17,7 +19,7 @@ import {
   LockKeyhole,
   Palette,
   Info,
-  Loader2,
+  Loader2
 } from "lucide-react";
 
 import { useTheme } from "@/components/layout/ThemeProvider";
@@ -118,13 +120,17 @@ export default function SettingsManagement() {
   }, [apiFetch]);
 
   useEffect(() => {
-    if (isAuthenticated) {
-      void checkConnection();
-    } else {
-      setApiStatus("error");
-      setApiError("No authenticated session.");
-      setChecking(false);
-    }
+    const timer = window.setTimeout(() => {
+      if (isAuthenticated) {
+        void checkConnection();
+      } else {
+        setApiStatus("error");
+        setApiError("No authenticated session.");
+        setChecking(false);
+      }
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, [isAuthenticated, checkConnection]);
 
   const isDark = theme === "dark";
@@ -366,7 +372,7 @@ export default function SettingsManagement() {
       </SectionCard>
 
       <p className="pb-3 text-center text-[10px] text-[var(--muted)]">
-        AgentGate · Settings and platform preferences
+        AgentGate Â· Settings and platform preferences
       </p>
     </div>
   );

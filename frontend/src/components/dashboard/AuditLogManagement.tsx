@@ -1,12 +1,25 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import type { ReactNode } from "react";
 import {
-  Activity, RefreshCw, Search, FileText, Eye, X,
-  CheckCircle2, XCircle, Clock, ShieldCheck, AlertCircle,
-  Loader2, ChevronLeft, ChevronRight, CalendarClock,
-  UserRound, Bot, Wrench, Hash, Filter, ListFilter
+  useCallback,
+  useEffect,
+  useMemo,
+  useState } from "react";
+import {
+  Activity,
+  RefreshCw,
+  Search,
+  FileText,
+  Eye,
+  X,
+  CheckCircle2,
+  XCircle,
+  AlertCircle,
+  Loader2,
+  ChevronLeft,
+  ChevronRight,
+  UserRound,
+  Filter
 } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 
@@ -38,14 +51,14 @@ const buttonClass =
   "inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50";
 
 function formatDate(value: string | null) {
-  if (!value) return "—";
+  if (!value) return "â€”";
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString();
+  return Number.isNaN(date.getTime()) ? "â€”" : date.toLocaleString();
 }
 
 function shortId(value: string | null) {
-  if (!value) return "—";
-  return `${value.slice(0, 8)}…${value.slice(-4)}`;
+  if (!value) return "â€”";
+  return `${value.slice(0, 8)}â€¦${value.slice(-4)}`;
 }
 
 function messageOf(error: unknown) {
@@ -141,10 +154,14 @@ export default function AuditLogManagement() {
   }, [apiFetch, page, pageSize]);
 
   useEffect(() => {
-    void loadEvents(page);
+    const timer = window.setTimeout(() => {
+      void loadEvents(page);
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, [loadEvents, page]);
 
-  const events = pageData?.content ?? [];
+  const events = useMemo(() => pageData?.content ?? [], [pageData]);
 
   const filteredEvents = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -274,7 +291,7 @@ export default function AuditLogManagement() {
               </p>
 
               <p className="mt-2 text-3xl font-bold tabular-nums">
-                {loading ? "—" : item.value}
+                {loading ? "â€”" : item.value}
               </p>
 
               <p className="mt-1 text-[10px] text-[var(--muted)]">
@@ -428,7 +445,7 @@ export default function AuditLogManagement() {
         <div className="flex flex-col gap-3 border-t border-[var(--border)] bg-[var(--surface-elevated)]/50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-[var(--muted)]">
             {pageData
-              ? `Page ${page + 1} of ${Math.max(totalPages, 1)} · ${pageData.totalElements} total events`
+              ? `Page ${page + 1} of ${Math.max(totalPages, 1)} Â· ${pageData.totalElements} total events`
               : "Loading event count..."}
           </p>
 
@@ -491,9 +508,9 @@ export default function AuditLogManagement() {
               <div className="grid gap-3 sm:grid-cols-2">
                 {[
                   ["Actor ID", selected.actorId || "System"],
-                  ["Agent ID", selected.agentId || "—"],
-                  ["Tool ID", selected.toolId || "—"],
-                  ["Rule ID", selected.ruleId || "—"],
+                  ["Agent ID", selected.agentId || "â€”"],
+                  ["Tool ID", selected.toolId || "â€”"],
+                  ["Rule ID", selected.ruleId || "â€”"],
                   ["Occurred at", formatDate(selected.occurredAt)],
                   ["Event ID", selected.id],
                 ].map(([label, value]) => (

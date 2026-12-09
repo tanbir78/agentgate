@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import {
+  useState } from "react";
 import Link from "next/link";
 import {
   Activity,
@@ -13,14 +14,12 @@ import {
   ClipboardCheck,
   FileText,
   LifeBuoy,
-  Mail,
   MessageCircle,
   Search,
   ShieldCheck,
   Wrench,
   AlertTriangle,
-  Settings,
-  ExternalLink,
+  Settings
 } from "lucide-react";
 
 const faqs = [
@@ -140,7 +139,7 @@ export default function HelpSupport() {
 
           <div className="max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-[1.5px] text-[var(--primary)]">
-              We're here to help
+              We&apos;re here to help
             </p>
             <h2 className="mt-2 text-xl font-bold sm:text-2xl">
               Welcome to AgentGate Support
@@ -321,14 +320,14 @@ export default function HelpSupport() {
 
           <div className="mt-5 space-y-4">
             <div>
-              <p className="text-xs font-semibold">401 — Unauthorized</p>
+              <p className="text-xs font-semibold">401 â€” Unauthorized</p>
               <p className="mt-1 text-xs leading-5 text-[var(--muted)]">
                 Your administrator session may have expired. Sign in again.
               </p>
             </div>
 
             <div>
-              <p className="text-xs font-semibold">403 — Forbidden</p>
+              <p className="text-xs font-semibold">403 â€” Forbidden</p>
               <p className="mt-1 text-xs leading-5 text-[var(--muted)]">
                 Check administrator permissions and CSRF token validation.
               </p>
@@ -375,10 +374,10 @@ export default function HelpSupport() {
               Useful diagnostic information
             </div>
             <ul className="mt-3 space-y-2 text-xs text-[var(--muted)]">
-              <li>• Browser and frontend error message</li>
-              <li>• Backend HTTP status code</li>
-              <li>• Docker Compose service status</li>
-              <li>• Relevant backend logs</li>
+              <li>â€¢ Browser and frontend error message</li>
+              <li>â€¢ Backend HTTP status code</li>
+              <li>â€¢ Docker Compose service status</li>
+              <li>â€¢ Relevant backend logs</li>
             </ul>
           </div>
 
@@ -390,7 +389,7 @@ export default function HelpSupport() {
       </section>
 
       <footer className="pb-3 text-center text-[10px] text-[var(--muted)]">
-        AgentGate Security Platform · Help & Support
+        AgentGate Security Platform Â· Help & Support
       </footer>
     </div>
   );

@@ -1,4 +1,4 @@
-﻿
+
 "use client";
 
 import {
@@ -23,11 +23,15 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>("dark");
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem("agentgate-theme");
+    const timer = window.setTimeout(() => {
+      const savedTheme = window.localStorage.getItem("agentgate-theme");
 
-    if (savedTheme === "light" || savedTheme === "dark") {
-      setTheme(savedTheme);
-    }
+      if (savedTheme === "light" || savedTheme === "dark") {
+        setTheme(savedTheme);
+      }
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {

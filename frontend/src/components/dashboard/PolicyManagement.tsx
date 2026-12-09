@@ -149,7 +149,11 @@ export default function PolicyManagement() {
   }, [apiFetch]);
 
   useEffect(() => {
-    void loadPolicies();
+    const timer = window.setTimeout(() => {
+      void loadPolicies();
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, [loadPolicies]);
 
   const filteredPolicies = useMemo(() => {

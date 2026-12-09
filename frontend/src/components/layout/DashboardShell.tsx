@@ -1,14 +1,16 @@
 
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useState,
+  type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname,
+  useRouter } from "next/navigation";
 import {
   Activity,
-  Bell,
   Bot,
-  ChevronDown,
   CircleHelp,
   Command,
   FileText,
@@ -21,8 +23,7 @@ import {
   Sun,
   Wrench,
   X,
-  CheckCircle2,
-  ClipboardCheck,
+  ClipboardCheck
 } from "lucide-react";
 import { useTheme } from "@/components/layout/ThemeProvider";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -114,11 +115,6 @@ function Sidebar({
 
                 <span>{item.label}</span>
 
-                {item.label === "Approvals" && (
-                  <span className="ml-auto rounded-lg border border-[var(--warning)]/20 bg-[var(--warning)]/10 px-2 py-0.5 text-[10px] font-bold text-[var(--warning)] transition-colors group-hover:bg-[var(--warning)]/20">
-                    4
-                  </span>
-                )}
               </Link>
             );
           })}
@@ -161,36 +157,17 @@ function Sidebar({
 
       {/* Bottom Section */}
       <div className="relative mt-auto p-4">
-        <div className="group relative overflow-hidden rounded-2xl border border-[var(--success)]/20 bg-gradient-to-br from-[var(--success)]/[0.09] via-[var(--surface-elevated)] to-[var(--surface)] p-4 shadow-[var(--shadow-sm)] transition-all duration-300 hover:border-[var(--success)]/35 hover:shadow-[var(--shadow-md)]">
-
-          <div className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-[var(--success)] opacity-[0.07] blur-2xl transition-opacity group-hover:opacity-15" />
-
-          <div className="relative mb-3 flex items-center gap-2">
-            <span className="relative flex h-2.5 w-2.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--success)] opacity-50" />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[var(--success)] shadow-[0_0_9px_var(--success)]" />
-            </span>
-
-            <span className="text-xs font-semibold">
-              Platform status
-            </span>
-
-            <span className="ml-auto rounded-md border border-[var(--success)]/20 bg-[var(--success)]/10 px-1.5 py-0.5 text-[9px] font-bold text-[var(--success)]">
-              ACTIVE
-            </span>
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)] p-4">
+          <div className="flex items-center gap-2">
+            <Activity size={15} className="text-[var(--primary)]" />
+            <span className="text-xs font-semibold">System monitoring</span>
           </div>
-
-          <p className="relative text-[11px] text-[var(--muted)]">
-            Security monitoring dashboard
+          <p className="mt-2 text-[11px] leading-relaxed text-[var(--muted)]">
+            Check live service connectivity and audit activity from the Overview dashboard.
           </p>
-
-          <div className="relative mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--border)]">
-            <div className="h-full w-full rounded-full bg-gradient-to-r from-[var(--success)] to-[var(--primary)] shadow-[0_0_10px_var(--success)]" />
-          </div>
-
-          <p className="relative mt-2 text-[10px] text-[var(--muted)]">
-            Demo interface · API not connected
-          </p>
+          <Link href="/" className="mt-3 inline-flex text-[10px] font-semibold text-[var(--primary)] hover:underline">
+            View system status
+          </Link>
         </div>
 
         <div className="mt-4 flex items-center gap-2 rounded-xl px-2 py-2 text-[10px] text-[var(--muted)] transition-colors hover:bg-[var(--surface-hover)]">
@@ -213,8 +190,19 @@ export default function DashboardShell({
   const { theme, toggleTheme } = useTheme();
   const pathname = usePathname();
   const router = useRouter();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [profileOpen, setProfileOpen] = useState(false);
+
+  const searchablePages = [
+    ...navigation,
+    { label: "Settings", href: "/settings", icon: Settings },
+    { label: "Help & Support", href: "/help-support", icon: CircleHelp },
+  ];
+  const filteredPages = searchablePages.filter((item) =>
+    item.label.toLowerCase().includes(searchQuery.trim().toLowerCase())
+  );
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -288,15 +276,39 @@ export default function DashboardShell({
             {/* Header Actions */}
             <div className="flex items-center gap-2 sm:gap-4">
 
-              {/* Search */}
-              <button className="hidden h-10 w-56 items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 text-left text-xs text-[var(--muted)] transition-all duration-300 hover:border-[var(--primary)]/50 hover:bg-[var(--surface-elevated)] hover:shadow-[0_0_0_3px_var(--primary-soft)] md:flex">
-                <Search size={15} className="text-[var(--muted)]" />
-                Search anything...
-
-                <span className="ml-auto rounded-md border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 text-[10px]">
-                  /
-                </span>
-              </button>
+              {/* Search workspace pages */}
+              <div className="relative hidden md:block">
+                <div className="flex h-10 w-56 items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 transition-colors focus-within:border-[var(--primary)]/50 focus-within:ring-2 focus-within:ring-[var(--primary-soft)]">
+                  <Search size={15} className="shrink-0 text-[var(--muted)]" />
+                  <input
+                    value={searchQuery}
+                    onChange={(event) => setSearchQuery(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Escape") setSearchQuery("");
+                      if (event.key === "Enter" && filteredPages[0]) {
+                        router.push(filteredPages[0].href);
+                        setSearchQuery("");
+                      }
+                    }}
+                    placeholder="Search pages..."
+                    aria-label="Search workspace pages"
+                    className="min-w-0 flex-1 bg-transparent text-xs text-[var(--foreground)] outline-none placeholder:text-[var(--muted)]"
+                  />
+                  <span className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 text-[10px] text-[var(--muted)]">â†µ</span>
+                </div>
+                {searchQuery.trim() && (
+                  <div className="absolute right-0 top-12 z-50 w-64 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1.5 shadow-xl">
+                    {filteredPages.length ? filteredPages.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <Link key={item.href} href={item.href} onClick={() => setSearchQuery("")} className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-xs text-[var(--foreground)] hover:bg-[var(--surface-hover)]">
+                          <Icon size={15} className="text-[var(--primary)]" />{item.label}
+                        </Link>
+                      );
+                    }) : <p className="px-3 py-3 text-xs text-[var(--muted)]">No matching pages.</p>}
+                  </div>
+                )}
+              </div>
 
               {/* Theme Toggle */}
               <button
@@ -312,38 +324,31 @@ export default function DashboardShell({
                 )}
               </button>
 
-              {/* Notifications */}
-              <button
-                className="group relative flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] shadow-[var(--shadow-sm)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent-blue)]/40 hover:bg-[var(--accent-blue)]/10 hover:text-[var(--accent-blue)]"
-                aria-label="Notifications"
-              >
-                <Bell size={18} className="transition-transform duration-300 group-hover:rotate-12" />
-
-                <span className="absolute right-2 top-2 h-2 w-2 rounded-full border-2 border-[var(--surface)] bg-[var(--danger)] shadow-[0_0_7px_var(--danger)]" />
-              </button>
-
               <div className="hidden h-8 w-px bg-[var(--border)] sm:block" />
 
-              {/* Administrator Profile */}
-              <button className="group flex items-center gap-2 rounded-xl border border-transparent p-1.5 transition-all duration-300 hover:border-[var(--border)] hover:bg-[var(--surface-hover)]">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--primary)]/25 bg-gradient-to-br from-[var(--primary-soft)] to-[var(--surface-elevated)] text-xs font-bold text-[var(--primary)] shadow-[0_3px_12px_rgba(0,200,150,0.08)] transition-transform duration-300 group-hover:scale-105">
-                  TH
-                </div>
-
-                <div className="hidden text-left sm:block">
-                  <p className="text-xs font-semibold">
-                    Administrator
-                  </p>
-                  <p className="text-[10px] text-[var(--muted)]">
-                    Admin account
-                  </p>
-                </div>
-
-                <ChevronDown
-                  size={14}
-                  className="hidden text-[var(--muted)] transition-transform duration-300 group-hover:translate-y-0.5 sm:block"
-                />
-              </button>
+              {/* Administrator menu */}
+              <div className="relative">
+                <button
+                  onClick={() => setProfileOpen((open) => !open)}
+                  aria-expanded={profileOpen}
+                  aria-label="Open administrator menu"
+                  className="flex items-center gap-2 rounded-xl border border-transparent p-1.5 transition-colors hover:border-[var(--border)] hover:bg-[var(--surface-hover)]"
+                >
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--primary)]/25 bg-gradient-to-br from-[var(--primary-soft)] to-[var(--surface-elevated)] text-xs font-bold text-[var(--primary)]">AG</div>
+                  <span className="hidden text-left text-xs font-semibold sm:block">Administrator</span>
+                  <span className="hidden text-[10px] text-[var(--muted)] sm:block">âŒ„</span>
+                </button>
+                {profileOpen && (
+                  <>
+                    <button aria-label="Close administrator menu" className="fixed inset-0 z-40 cursor-default" onClick={() => setProfileOpen(false)} />
+                    <div className="absolute right-0 top-12 z-50 w-44 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1.5 shadow-xl">
+                      <Link href="/settings" onClick={() => setProfileOpen(false)} className="block rounded-lg px-3 py-2.5 text-xs hover:bg-[var(--surface-hover)]">Settings</Link>
+                      <Link href="/help-support" onClick={() => setProfileOpen(false)} className="block rounded-lg px-3 py-2.5 text-xs hover:bg-[var(--surface-hover)]">Help & Support</Link>
+                      <button onClick={() => { setProfileOpen(false); logout(); router.replace("/login"); }} className="mt-1 w-full rounded-lg border-t border-[var(--border)] px-3 py-2.5 text-left text-xs font-semibold text-[var(--danger)] hover:bg-[var(--danger)]/10">Sign out</button>
+                    </div>
+                  </>
+                )}
+              </div>
             </div>
           </header>
 
@@ -354,7 +359,7 @@ export default function DashboardShell({
 
           {/* Footer */}
           <footer className="border-t border-[var(--border)] bg-[var(--surface)]/40 px-6 py-4 text-center text-[10px] text-[var(--muted)]">
-            AgentGate Security Platform · Development Preview
+            AgentGate Security & Governance Platform
           </footer>
         </div>
       </div>

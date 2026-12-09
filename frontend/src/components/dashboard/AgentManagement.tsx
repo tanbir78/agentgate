@@ -1,4 +1,4 @@
-﻿
+
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -97,7 +97,11 @@ export default function AgentManagement() {
   }, [apiFetch, page]);
 
   useEffect(() => {
-    void loadAgents();
+    const timer = window.setTimeout(() => {
+      void loadAgents();
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, [loadAgents]);
 
   function openCreate() {

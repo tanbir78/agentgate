@@ -1,11 +1,25 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Activity, ClipboardCheck, RefreshCw, Search, Eye, X,
-  CheckCircle2, XCircle, Clock, AlertCircle, Loader2,
-  ShieldCheck, Bot, Wrench, CalendarClock, Hash,
-  ChevronDown, Filter, CircleCheck, CircleX
+  useCallback,
+  useEffect,
+  useMemo,
+  useState } from "react";
+import {
+  Activity,
+  ClipboardCheck,
+  RefreshCw,
+  Search,
+  Eye,
+  X,
+  CheckCircle2,
+  XCircle,
+  Clock,
+  AlertCircle,
+  Loader2,
+  CalendarClock,
+  Hash,
+  Filter
 } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 
@@ -51,14 +65,14 @@ function statusStyle(status: ApprovalStatus) {
 }
 
 function formatDate(value: string | null) {
-  if (!value) return "—";
+  if (!value) return "â€”";
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString();
+  return Number.isNaN(date.getTime()) ? "â€”" : date.toLocaleString();
 }
 
 function shortId(value: string | null) {
-  if (!value) return "—";
-  return `${value.slice(0, 8)}…${value.slice(-4)}`;
+  if (!value) return "â€”";
+  return `${value.slice(0, 8)}â€¦${value.slice(-4)}`;
 }
 
 function errorMessage(value: unknown) {
@@ -122,7 +136,11 @@ export default function ApprovalManagement() {
   }, [apiFetch, filter]);
 
   useEffect(() => {
-    void loadApprovals();
+    const timer = window.setTimeout(() => {
+      void loadApprovals();
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, [loadApprovals]);
 
   const filtered = useMemo(() => {
@@ -297,7 +315,7 @@ export default function ApprovalManagement() {
                 {item.label} Requests
               </p>
               <p className="mt-2 text-3xl font-bold">
-                {loading ? "—" : item.value}
+                {loading ? "â€”" : item.value}
               </p>
               <p className="mt-1 text-[10px] text-[var(--muted)]">
                 Database records
@@ -510,11 +528,11 @@ export default function ApprovalManagement() {
                   ["Agent ID", selected.agentId],
                   ["Tool ID", selected.toolId],
                   ["Policy Rule ID", selected.policyRuleId],
-                  ["End User ID", selected.endUserId || "—"],
+                  ["End User ID", selected.endUserId || "â€”"],
                   ["Requested at", formatDate(selected.requestedAt)],
                   ["Expires at", formatDate(selected.expiresAt)],
                   ["Decided at", formatDate(selected.decidedAt)],
-                  ["Decided by", selected.decidedBy || "—"],
+                  ["Decided by", selected.decidedBy || "â€”"],
                 ].map(([label, value]) => (
                   <div
                     key={label}

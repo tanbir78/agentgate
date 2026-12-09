@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -118,7 +118,11 @@ export default function ToolManagement() {
   }, [apiFetch, page]);
 
   useEffect(() => {
-    loadTools();
+    const timer = window.setTimeout(() => {
+      void loadTools();
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, [loadTools]);
 
   const filtered = useMemo(() => tools.filter((tool) => {
